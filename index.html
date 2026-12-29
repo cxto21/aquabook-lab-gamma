@@ -147,6 +147,11 @@ body.editing [data-editable]::after{content:"✎";position:absolute;top:-13px;ri
 .msg.wally{background:rgba(25,167,160,.13);color:var(--ink);border-bottom-left-radius:4px}
 .chat form{display:flex;gap:9px}
 .chat input{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:12px 17px}
+
+@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(20,184,166,.7)}100%{box-shadow:0 0 0 14px rgba(20,184,166,0)}}
+.ripple{animation:ripple .9s ease-out}
+.coach{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:280;background:#06333B;color:#fff;border-radius:18px;padding:16px 20px;max-width:520px;width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.coach b{color:#5EEAD4}.coach button{margin-top:10px}
 /* modal + toast */
 .overlay{position:fixed;inset:0;background:rgba(4,36,42,.62);backdrop-filter:blur(5px);z-index:200;display:none;place-items:center;padding:18px}
 .overlay.open{display:grid}
@@ -431,7 +436,7 @@ function wireBook(p,sp){
   if(sv)sv.onclick=()=>{const v=document.getElementById("ins-value").value;
     saveArtifact(p,selectedPath,v);renderBook();
     const s=document.getElementById("ins-saved");if(s)s.textContent="✓ Saved — every occurrence updated.";
-    toast(selectedPath+" updated everywhere")};
+    ripple(selectedPath);toastUndo(selectedPath+" rippled everywhere",()=>location.reload())};
   const na=document.getElementById("new-artifact");
   if(na)na.onclick=()=>modal("New artifact","Create a synced $namespace.name artifact. Reference it in any sentence; edit once, update everywhere.",
     '<div class="field"><label for="m-path">Path</label><input id="m-path" placeholder="$brand.promise"></div>'
@@ -518,5 +523,21 @@ document.getElementById("chat-form").onsubmit=e=>{e.preventDefault();
   },350)};
 render();
 
+
+/* 16avos: Beta coach + Undo, Alpha ripple */
+let lastUndo=null;
+function toastUndo(msg,undo){const t=document.getElementById("toast");t.innerHTML="";
+ t.append(document.createTextNode(msg+" "));const b=document.createElement("button");
+ b.textContent="Undo";b.style.cssText="background:#14B8A6;border:0;border-radius:999px;padding:4px 12px;font-weight:800;cursor:pointer";
+ b.onclick=()=>{undo();t.classList.remove("show")};t.append(b);t.classList.add("show");
+ setTimeout(()=>t.classList.remove("show"),6000)}
+function ripple(path){document.querySelectorAll('[data-token="'+path+'"],[data-artifact="'+path+'"]')
+ .forEach(el=>{el.classList.remove("ripple");void el.offsetWidth;el.classList.add("ripple")})}
+if(!localStorage.getItem("gamma.coach")){
+ const c=document.createElement("div");c.className="coach";c.setAttribute("role","dialog");
+ c.innerHTML="<b>60-second aha.</b> A Drop is one shared detail — change it once and it ripples everywhere. Open a book, tap a dotted $value, edit it, watch every occurrence update. Agents suggest. You decide.";
+ const b=document.createElement("button");b.className="btn primary";b.textContent="Got it";
+ b.onclick=()=>{localStorage.setItem("gamma.coach","1");c.remove()};c.append(b);
+ document.body.append(c);}
 </script>
 </body></html>

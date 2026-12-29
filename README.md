@@ -22,3 +22,5 @@ droplet logo concept carry over; the logo is redrawn as clean SVG.
   proposals). State persists in localStorage (`gamma.state`).
 
 Static single file, no build step. Deploy: Cloudflare Pages.
+
+Live: https://aquabook-lab-gamma.pages.dev
